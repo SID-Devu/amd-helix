@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Revenue & Strategy{% endblock %}
+{% block page_title %}Path to $1 Trillion{% endblock %}
+{% block page_subtitle %}AMD Helix revenue strategy and market cap projection to 2031{% endblock %}
+
+{% block content %}
+<!-- Headline Projection -->
+<div class="card rounded-xl p-6 mb-8 glow-red relative overflow-hidden">
+  <div class="absolute top-0 right-0 w-64 h-64 amd-gradient opacity-5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+  <div class="relative">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+      <div class="lg:col-span-2">
+        <p class="text-[10px] text-amd-400 uppercase tracking-widest font-bold mb-2">The Strategy</p>
+        <h2 class="text-2xl font-black text-white mb-3">From $210B to $1 Trillion by 2029</h2>
+        <p class="text-sm text-gray-400 leading-relaxed">
+          NVIDIA reached $2.5T by building CUDA — a <span class="text-white font-semibold">software moat around hardware</span>.
+          AMD Helix replicates this playbook with an open, superior platform: <span class="text-amd-400 font-semibold">AI Cloud + Model Hub + SDK</span> that makes
+          AMD GPUs the default choice for AI workloads through better performance per dollar.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="text-center p-4 rounded-xl bg-surface-0/50">
+          <p class="text-3xl font-black amd-gradient-text">$415B</p>
+          <p class="text-[9px] text-gray-500 uppercase">2031 Revenue</p>
+        </div>
+        <div class="text-center p-4 rounded-xl bg-surface-0/50">
+          <p class="text-3xl font-black text-white">$2.1T</p>
+          <p class="text-[9px] text-gray-500 uppercase">2031 Market Cap</p>
+        </div>
+        <div class="text-center p-4 rounded-xl bg-surface-0/50">
+          <p class="text-3xl font-black text-green-400">45%</p>
+          <p class="text-[9px] text-gray-500 uppercase">GPU Market Share</p>
+        </div>
+        <div class="text-center p-4 rounded-xl bg-surface-0/50">
+          <p class="text-3xl font-black text-cyan-400">16x</p>
+          <p class="text-[9px] text-gray-500 uppercase">Revenue Growth</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Market Cap Trajectory -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+  <div class="card rounded-xl p-6">
+    <h3 class="text-sm font-semibold text-white mb-4">Market Cap Trajectory ($B)</h3>
+    <canvas id="marketCapChart" height="220"></canvas>
+  </div>
+  <div class="card rounded-xl p-6">
+    <h3 class="text-sm font-semibold text-white mb-4">Revenue by Segment ($B)</h3>
+    <canvas id="segmentChart" height="220"></canvas>
+  </div>
+</div>
+
+<!-- Revenue Streams Detail -->
+<h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Revenue Streams Breakdown</h3>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+  {% for s in streams %}
+  <div class="card rounded-xl p-5 transition-all duration-300 hover:scale-[1.01]">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-8 rounded-full" style="background: {{ s.color }}"></div>
+        <div>
+          <h4 class="text-sm font-bold text-white">{{ s.name }}</h4>
+          <p class="text-[10px] text-gray-500">{{ s.description[:80] }}...</p>
+        </div>
+      </div>
+      <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full
+        {% if s.status == 'active' %}text-green-400 bg-green-500/10{% else %}text-yellow-400 bg-yellow-500/10{% endif %}">
+        {{ s.status }}
+      </span>
+    </div>
+
+    <div class="grid grid-cols-4 gap-3 mt-4">
+      <div>
+        <p class="text-[9px] text-gray-500 uppercase">Current</p>
+        <p class="text-sm font-bold text-white">${{ s.current_revenue_b }}B</p>
+      </div>
+      <div>
+        <p class="text-[9px] text-gray-500 uppercase">2027</p>
+        <p class="text-sm font-bold text-white">${{ s.projected_2027_b }}B</p>
+      </div>
+      <div>
+        <p class="text-[9px] text-gray-500 uppercase">2029</p>
+        <p class="text-sm font-bold amd-gradient-text">${{ s.projected_2029_b }}B</p>
+      </div>
+      <div>
+        <p class="text-[9px] text-gray-500 uppercase">2031</p>
+        <p class="text-sm font-bold amd-gradient-text">${{ s.projected_2031_b }}B</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 mt-3 pt-3 border-t border-white/5">
+      <div class="flex-1">
+        <div class="flex justify-between text-[9px] mb-1">
+          <span class="text-gray-500">TAM Penetration</span>
+          <span class="text-gray-400">{{ "%.0f" | format(s.projected_2031_b / s.tam_b * 100) }}% of ${{ s.tam_b }}B</span>
+        </div>
+        <div class="w-full bg-surface-3 rounded-full h-1">
+          <div class="h-1 rounded-full animate-bar" style="width: {{ (s.projected_2031_b / s.tam_b * 100) | int }}%; background: {{ s.color }}"></div>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-xs font-bold text-green-400">{{ s.margin_pct }}%</p>
+        <p class="text-[8px] text-gray-500">Gross Margin</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Milestones Timeline -->
+<div class="card rounded-xl p-6 mb-8">
+  <h3 class="text-sm font-semibold text-white mb-5">Strategic Milestones Timeline</h3>
+  <div class="relative overflow-x-auto">
+    <div class="flex gap-0 min-w-max">
+      {% for m in milestones %}
+      <div class="flex-shrink-0 w-56 relative">
+        <div class="flex items-center mb-3">
+          <div class="w-full h-[2px] {% if m.impact == 'critical' %}bg-amd-500{% else %}bg-surface-4{% endif %}"></div>
+          <div class="w-4 h-4 rounded-full flex-shrink-0 {% if m.impact == 'critical' %}amd-gradient{% else %}bg-surface-4{% endif %} border-2 border-surface-1"></div>
+        </div>
+        <div class="pr-4">
+          <p class="text-[10px] font-bold {% if m.impact == 'critical' %}text-amd-400{% else %}text-gray-400{% endif %}">{{ m.date }}</p>
+          <p class="text-xs text-gray-300 mt-1 leading-relaxed">{{ m.event }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Enterprise Pipeline -->
+<div class="card rounded-xl p-6">
+  <div class="flex items-center justify-between mb-5">
+    <h3 class="text-sm font-semibold text-white">Enterprise Deal Pipeline</h3>
+    <span class="text-sm font-bold amd-gradient-text">${{ "%.1f" | format(customers | sum(attribute='deal_value_b')) }}B total pipeline</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr class="border-b border-white/5">
+          <th class="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider pb-3">Customer</th>
+          <th class="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider pb-3">Tier</th>
+          <th class="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider pb-3">Deal Value</th>
+          <th class="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider pb-3">GPUs</th>
+          <th class="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider pb-3">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr class="border-b border-white/[0.03] hover:bg-surface-3/30 transition-colors">
+          <td class="py-3 text-sm font-medium text-white">{{ c.name }}</td>
+          <td class="py-3 text-center">
+            <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full
+              {% if c.tier == 'hyperscaler' %}text-amd-400 bg-amd-500/10
+              {% elif c.tier == 'sovereign' %}text-purple-400 bg-purple-500/10
+              {% else %}text-cyan-400 bg-cyan-500/10{% endif %}">
+              {{ c.tier }}
+            </span>
+          </td>
+          <td class="py-3 text-center text-sm font-bold amd-gradient-text">${{ c.deal_value_b }}B</td>
+          <td class="py-3 text-center text-sm text-gray-300">{{ "{:,}".format(c.gpus_deployed) }}</td>
+          <td class="py-3 text-center">
+            <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full
+              {% if c.status == 'active' %}text-green-400 bg-green-500/10{% else %}text-yellow-400 bg-yellow-500/10{% endif %}">
+              {{ c.status }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const projData = {{ projections | tojson }};
+const years = Object.keys(projData);
+
+const mcCtx = document.getElementById('marketCapChart').getContext('2d');
+new Chart(mcCtx, {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [{
+      label: 'Market Cap ($B)',
+      data: years.map(y => projData[y].market_cap_b),
+      borderColor: '#ed1c24',
+      backgroundColor: 'rgba(237,28,36,0.08)',
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointBackgroundColor: '#ed1c24',
+      pointBorderColor: '#0f0f16',
+      pointBorderWidth: 2,
+      fill: true,
+      tension: 0.4,
+    },
+    {
+      label: '$1T Line',
+      data: years.map(() => 1000),
+      borderColor: '#10ac84',
+      borderWidth: 1,
+      borderDash: [8, 4],
+      pointRadius: 0,
+      fill: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#9ca3af', font: { size: 10 }, boxWidth: 12 } },
+      annotation: {}
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10 } } },
+      y: { grid: { color: '#1e1e2a' }, ticks: { color: '#6b7280', font: { size: 10 }, callback: v => '$' + v + 'B' } }
+    }
+  }
+});
+
+const streams = {{ streams | tojson }};
+const segCtx = document.getElementById('segmentChart').getContext('2d');
+new Chart(segCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Current', '2027', '2029', '2031'],
+    datasets: streams.map(s => ({
+      label: s.name.split(' (')[0].split(' &')[0].replace('Helix ', '').substring(0, 15),
+      data: [s.current_revenue_b, s.projected_2027_b, s.projected_2029_b, s.projected_2031_b],
+      backgroundColor: s.color,
+      borderRadius: 3,
+    }))
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { color: '#9ca3af', font: { size: 9 }, boxWidth: 10, padding: 10 } } },
+    scales: {
+      x: { stacked: true, grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10 } } },
+      y: { stacked: true, grid: { color: '#1e1e2a' }, ticks: { color: '#6b7280', font: { size: 10 }, callback: v => '$' + v + 'B' } }
+    }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Deployments{% endblock %}
+{% block page_title %}Deployment Pipeline{% endblock %}
+{% block page_subtitle %}One-click AI model deployment on AMD Instinct infrastructure{% endblock %}
+
+{% block content %}
+<!-- Deploy Stats -->
+<div class="grid grid-cols-4 gap-4 mb-8">
+  <div class="card rounded-xl p-4 text-center">
+    <p class="text-2xl font-black text-white">{{ deployments | length }}</p>
+    <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Active Deployments</p>
+  </div>
+  <div class="card rounded-xl p-4 text-center">
+    <p class="text-2xl font-black text-green-400">99.97%</p>
+    <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Uptime SLA</p>
+  </div>
+  <div class="card rounded-xl p-4 text-center">
+    <p class="text-2xl font-black amd-gradient-text">34ms</p>
+    <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Avg Latency P99</p>
+  </div>
+  <div class="card rounded-xl p-4 text-center">
+    <p class="text-2xl font-black text-white">50.1M</p>
+    <p class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">Requests Today</p>
+  </div>
+</div>
+
+<!-- Quick Deploy Wizard -->
+<div class="card rounded-xl p-6 mb-8 glow-red">
+  <h3 class="text-sm font-semibold text-white mb-4">Quick Deploy</h3>
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+    <div>
+      <label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1.5">Select Model</label>
+      <select class="w-full bg-surface-3 border border-white/5 rounded-lg px-3 py-2.5 text-sm text-white focus:border-amd-500 focus:outline-none appearance-none">
+        {% for m in models %}
+        <option>{{ m.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1.5">Cluster</label>
+      <select class="w-full bg-surface-3 border border-white/5 rounded-lg px-3 py-2.5 text-sm text-white focus:border-amd-500 focus:outline-none appearance-none">
+        {% for c in clusters %}
+        <option>{{ c.name }} ({{ c.gpus }}x GPU)</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1.5">Region</label>
+      <select class="w-full bg-surface-3 border border-white/5 rounded-lg px-3 py-2.5 text-sm text-white focus:border-amd-500 focus:outline-none appearance-none">
+        <option>US-East (Virginia)</option>
+        <option>US-West (Oregon)</option>
+        <option>EU-West (Frankfurt)</option>
+        <option>Asia-Pacific (Tokyo)</option>
+        <option>Asia-Pacific (Mumbai)</option>
+      </select>
+    </div>
+    <div class="flex items-end">
+      <button class="w-full py-2.5 rounded-lg amd-gradient text-sm font-bold text-white hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Deploy
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Active Deployments Table -->
+<div class="card rounded-xl p-6">
+  <div class="flex items-center justify-between mb-5">
+    <h3 class="text-sm font-semibold text-white">Active Deployments</h3>
+    <div class="flex items-center gap-1.5 text-[10px] text-green-400">
+      <span class="w-1.5 h-1.5 rounded-full bg-green-500 pulse-glow"></span>
+      All healthy
+    </div>
+  </div>
+
+  <div class="space-y-3">
+    {% for d in deployments %}
+    <div class="p-4 rounded-xl bg-surface-0/50 hover:bg-surface-3/30 transition-colors border border-white/[0.03]">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-3 h-3 rounded-full {% if d.status == 'running' %}bg-green-500{% elif d.status == 'scaling' %}bg-yellow-500 animate-pulse{% else %}bg-gray-500{% endif %}"></div>
+          <div>
+            <h4 class="text-sm font-bold text-white">{{ d.model }}</h4>
+            <p class="text-[10px] text-gray-500">{{ d.customer }} &middot; {{ d.id }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[9px] font-bold uppercase px-2 py-1 rounded-full {% if d.status == 'running' %}text-green-400 bg-green-500/10{% elif d.status == 'scaling' %}text-yellow-400 bg-yellow-500/10{% else %}text-gray-400 bg-gray-500/10{% endif %}">
+            {{ d.status }}
+          </span>
+          <button class="text-xs text-gray-500 hover:text-amd-400 transition-colors">Manage</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-5 gap-4">
+        <div>
+          <p class="text-[9px] text-gray-500 uppercase">Infrastructure</p>
+          <p class="text-xs font-semibold text-white">{{ d.gpus }}x {{ d.gpu_type }}</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-gray-500 uppercase">Region</p>
+          <p class="text-xs font-semibold text-white">{{ d.region }}</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-gray-500 uppercase">Uptime</p>
+          <p class="text-xs font-semibold text-white">{{ "{:,}".format(d.uptime_hrs) }}hrs</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-gray-500 uppercase">Requests/Day</p>
+          <p class="text-xs font-semibold text-white">{{ "%.1f" | format(d.requests_today / 1000000) }}M</p>
+        </div>
+        <div>
+          <p class="text-[9px] text-gray-500 uppercase">P99 Latency</p>
+          <p class="text-xs font-semibold {% if d.latency_ms < 50 %}text-green-400{% else %}text-yellow-400{% endif %}">{{ d.latency_ms }}ms</p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- SDK Quick Start -->
+<div class="card rounded-xl p-6 mt-6">
+  <h3 class="text-sm font-semibold text-white mb-4">Helix SDK — Deploy in 3 Lines</h3>
+  <div class="bg-surface-0 rounded-lg p-4 font-mono text-xs leading-6 overflow-x-auto">
+    <span class="text-gray-500"># pip install amd-helix</span><br>
+    <span class="text-purple-400">import</span> <span class="text-cyan-400">helix</span><br><br>
+    <span class="text-gray-300">model = helix.deploy(</span><br>
+    <span class="text-gray-300">&nbsp;&nbsp;&nbsp;&nbsp;model=</span><span class="text-green-400">"meta/llama-4-405b"</span><span class="text-gray-300">,</span><br>
+    <span class="text-gray-300">&nbsp;&nbsp;&nbsp;&nbsp;gpu=</span><span class="text-green-400">"mi350x"</span><span class="text-gray-300">,</span><br>
+    <span class="text-gray-300">&nbsp;&nbsp;&nbsp;&nbsp;replicas=</span><span class="text-orange-400">4</span><span class="text-gray-300">,</span><br>
+    <span class="text-gray-300">&nbsp;&nbsp;&nbsp;&nbsp;region=</span><span class="text-green-400">"us-east"</span><br>
+    <span class="text-gray-300">)</span><br><br>
+    <span class="text-gray-300">response = model.generate(</span><span class="text-green-400">"Explain quantum computing"</span><span class="text-gray-300">)</span><br>
+    <span class="text-purple-400">print</span><span class="text-gray-300">(response.text)</span>
+  </div>
+</div>
+{% endblock %}

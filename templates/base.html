@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AMD Helix{% endblock %} — AI Infrastructure Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            amd: {
+              50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 300: '#fca5a5',
+              400: '#f87171', 500: '#ed1c24', 600: '#dc2626', 700: '#b91c1c',
+              800: '#991b1b', 900: '#7f1d1d',
+            },
+            surface: { 0: '#08080c', 1: '#0f0f16', 2: '#16161f', 3: '#1e1e2a', 4: '#282838' },
+            accent: { orange: '#ff6b35', cyan: '#0abde3', purple: '#a29bfe', green: '#10ac84' },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #282838; border-radius: 3px; }
+    .amd-gradient { background: linear-gradient(135deg, #ed1c24 0%, #ff6b35 100%); }
+    .amd-gradient-text { background: linear-gradient(135deg, #ed1c24, #ff6b35); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .glow-red { box-shadow: 0 0 30px rgba(237, 28, 36, 0.15); }
+    .card { background: linear-gradient(135deg, rgba(22,22,31,0.9), rgba(30,30,42,0.6)); border: 1px solid rgba(255,255,255,0.05); }
+    .card:hover { border-color: rgba(237,28,36,0.2); }
+    .fade-in { animation: fadeIn 0.35s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 8px rgba(237,28,36,0.3); } 50% { box-shadow: 0 0 20px rgba(237,28,36,0.6); } }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    @keyframes slideRight { from { width: 0; } }
+    .animate-bar { animation: slideRight 1.2s ease-out; }
+    .stat-card { position: relative; overflow: hidden; }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #ed1c24, #ff6b35); opacity: 0; transition: opacity 0.3s; }
+    .stat-card:hover::before { opacity: 1; }
+  </style>
+</head>
+<body class="h-full bg-surface-0 text-gray-100 dark">
+  <div class="flex h-full">
+    <!-- Sidebar -->
+    <aside class="w-60 bg-surface-1 border-r border-white/5 flex flex-col fixed h-full z-30">
+      <div class="p-5 border-b border-white/5">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg amd-gradient flex items-center justify-center shadow-lg">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13.5 2L4 13h5.5v9L20 11h-5.5l-1-9z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-white tracking-tight">AMD Helix</h1>
+            <p class="text-[9px] text-gray-500 uppercase tracking-[0.2em] font-semibold">AI Infrastructure</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-0.5">
+        {% set nav_items = [
+          ('/', 'Dashboard', 'M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 12a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z'),
+          ('/models', 'Model Hub', 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z'),
+          ('/compute', 'GPU Compute', 'M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z'),
+          ('/benchmarks', 'Benchmarks', 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'),
+          ('/deploy', 'Deployments', 'M5 12h14M12 5l7 7-7 7'),
+          ('/revenue', 'Revenue & Strategy', 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6'),
+        ] %}
+        {% for href, label, icon in nav_items %}
+        <a href="{{ href }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200
+          {% if request.path == href or (href != '/' and request.path.startswith(href)) %}
+            bg-amd-500/10 text-amd-400 border border-amd-500/20
+          {% else %}
+            text-gray-500 hover:text-gray-300 hover:bg-surface-3
+          {% endif %}">
+          <svg class="w-[17px] h-[17px] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="{{ icon }}"/>
+          </svg>
+          {{ label }}
+        </a>
+        {% endfor %}
+      </nav>
+
+      <div class="p-4 border-t border-white/5 space-y-2">
+        <div class="flex items-center gap-2 text-xs text-gray-500">
+          <span class="w-2 h-2 rounded-full bg-green-500 pulse-glow"></span>
+          <span>{{ stats.total_gpus_deployed | default('188,500') }} GPUs online</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-gray-600">
+          <span class="w-2 h-2 rounded-full bg-amd-500"></span>
+          <span>{{ stats.uptime_pct | default('99.97') }}% uptime</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 ml-60 overflow-y-auto scrollbar-thin min-h-screen">
+      <header class="sticky top-0 z-20 bg-surface-0/80 backdrop-blur-xl border-b border-white/5">
+        <div class="px-8 py-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold text-white">{% block page_title %}Dashboard{% endblock %}</h2>
+            <p class="text-xs text-gray-500 mt-0.5">{% block page_subtitle %}AMD AI Infrastructure Command Center{% endblock %}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3 py-1.5 rounded-lg bg-surface-3 text-xs text-gray-400 flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-amd-500"></span>
+              Helix Platform v2.4
+            </div>
+            <div class="w-8 h-8 rounded-full amd-gradient flex items-center justify-center text-xs font-bold text-white shadow-lg">A</div>
+          </div>
+        </div>
+      </header>
+      <div class="p-8 fade-in">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}GPU Compute{% endblock %}
+{% block page_title %}GPU Compute Cloud{% endblock %}
+{% block page_subtitle %}On-demand AMD Instinct GPU clusters — up to 40% cheaper than alternatives{% endblock %}
+
+{% block content %}
+<!-- GPU Hardware Catalog -->
+<h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">GPU Accelerators</h3>
+<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4 mb-10">
+  {% for gpu in gpus %}
+  <div class="card rounded-xl p-5 transition-all duration-300 hover:scale-[1.02] hover:glow-red relative overflow-hidden group">
+    {% if gpu.status == 'Coming Q4 2026' %}
+    <div class="absolute top-3 right-3 text-[8px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 px-2 py-0.5 rounded-full uppercase">Coming Soon</div>
+    {% elif gpu.utilization_pct > 95 %}
+    <div class="absolute top-3 right-3 text-[8px] font-bold text-amd-400 bg-amd-500/10 border border-amd-500/20 px-2 py-0.5 rounded-full uppercase">High Demand</div>
+    {% else %}
+    <div class="absolute top-3 right-3 text-[8px] font-bold text-green-400 bg-green-500/10 border border-green-500/20 px-2 py-0.5 rounded-full uppercase">Available</div>
+    {% endif %}
+
+    <div class="w-12 h-12 rounded-xl amd-gradient flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+    </div>
+
+    <h3 class="text-base font-bold text-white mb-1">{{ gpu.name.split('Instinct ')[-1] }}</h3>
+    <p class="text-[10px] text-gray-500 mb-4">{{ gpu.generation }} &middot; {{ gpu.hbm_type }} &middot; {{ gpu.tdp_watts }}W TDP</p>
+
+    <div class="space-y-2.5 mb-4">
+      <div class="flex justify-between text-xs">
+        <span class="text-gray-500">VRAM</span>
+        <span class="text-white font-semibold">{{ gpu.vram_gb }}GB</span>
+      </div>
+      <div class="flex justify-between text-xs">
+        <span class="text-gray-500">Memory BW</span>
+        <span class="text-white font-semibold">{{ gpu.memory_bandwidth_tbs }} TB/s</span>
+      </div>
+      <div class="flex justify-between text-xs">
+        <span class="text-gray-500">FP16</span>
+        <span class="text-white font-semibold">{{ gpu.fp16_tflops }} TFLOPS</span>
+      </div>
+      <div class="flex justify-between text-xs">
+        <span class="text-gray-500">FP8 / INT8</span>
+        <span class="text-white font-semibold">{{ gpu.fp8_tflops }} TFLOPS</span>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-white/5">
+      <div class="flex items-end justify-between mb-2">
+        <div>
+          <p class="text-xl font-black text-white">${{ gpu.price_per_hour }}</p>
+          <p class="text-[9px] text-gray-500">per GPU / hour</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-gray-400 line-through">${{ gpu.competitor_price }}/hr</p>
+          <p class="text-[10px] text-green-400 font-semibold">{{ gpu.advantage.split(',')[1] if ',' in gpu.advantage else gpu.advantage }}</p>
+        </div>
+      </div>
+      {% if gpu.total_instances > 0 %}
+      <div class="w-full bg-surface-3 rounded-full h-1.5 mt-2">
+        <div class="h-1.5 rounded-full animate-bar amd-gradient" style="width: {{ gpu.utilization_pct }}%"></div>
+      </div>
+      <p class="text-[9px] text-gray-500 mt-1">{{ "{:,}".format(gpu.available_instances) }} available of {{ "{:,}".format(gpu.total_instances) }}</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Cluster Configurations -->
+<h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Pre-configured Clusters</h3>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  {% for cluster in clusters %}
+  <div class="card rounded-xl p-5 transition-all duration-300 hover:scale-[1.01] group">
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <h3 class="text-base font-bold text-white group-hover:text-amd-400 transition-colors">{{ cluster.name }}</h3>
+        <p class="text-[10px] text-gray-500">{{ cluster.use_case }}</p>
+      </div>
+      <div class="text-right">
+        <p class="text-lg font-black amd-gradient-text">${{ "%.2f" | format(cluster.price_per_hour) }}</p>
+        <p class="text-[9px] text-gray-500">per hour</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 p-3 rounded-lg bg-surface-0/50">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-amd-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+        <div>
+          <p class="text-xs font-semibold text-white">{{ cluster.gpus }}x GPU</p>
+          <p class="text-[9px] text-gray-500">{{ cluster.gpu_model.upper() }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <div>
+          <p class="text-xs font-semibold text-white">{{ cluster.vcpus }} vCPUs</p>
+          <p class="text-[9px] text-gray-500">{{ cluster.ram_gb }}GB RAM</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+        <div>
+          <p class="text-xs font-semibold text-white">{{ cluster.storage_tb }}TB NVMe</p>
+          <p class="text-[9px] text-gray-500">SSD Storage</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <div>
+          <p class="text-xs font-semibold text-white">{{ cluster.network_gbps }}Gbps</p>
+          <p class="text-[9px] text-gray-500">Network</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="w-full mt-4 py-2.5 rounded-lg amd-gradient text-xs font-bold text-white hover:opacity-90 transition-opacity">
+      Launch Cluster
+    </button>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
